@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.list-container{
+
+    width:600px;
+    max-width:95%;
+    margin:40px auto;
+
+}
+
+.user-card{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    padding:18px;
+
+    margin-bottom:15px;
+
+    border-radius:15px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.username{
+
+    font-size:18px;
+
+    font-weight:bold;
+
+}
+
+</style>
+
+<div class="list-container">
+
+    <h2>
+
+        Following of
+        @{{ profile_user.username }}
+
+    </h2>
+
+    <br>
+
+    {% for follow in following %}
+
+        <div class="user-card">
+
+            <div class="username">
+
+                <a
+                    href="/user/{{ follow.following.username }}/"
+                    style="text-decoration:none;color:inherit;"
+                >
+
+                    @{{ follow.following.username }}
+
+                </a>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>Not following anyone yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

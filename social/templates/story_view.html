@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.story-page{
+
+    height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:black;
+
+    position:relative;
+
+}
+
+.story-content{
+
+    text-align:center;
+
+}
+
+.story-content img{
+
+    max-width:90vw;
+
+    max-height:85vh;
+
+    border-radius:15px;
+
+}
+
+.story-content video{
+
+    max-width:90vw;
+
+    max-height:85vh;
+
+    border-radius:15px;
+
+}
+
+.close-btn{
+
+    position:absolute;
+
+    top:15px;
+
+    left:20px;
+
+    color:white;
+
+    font-size:24px;
+
+    text-decoration:none;
+
+    font-weight:bold;
+
+    z-index:1000;
+
+}
+
+.story-user{
+
+    position:absolute;
+
+    top:18px;
+
+    left:60px;
+
+    color:white;
+
+    font-size:16px;
+
+    font-weight:bold;
+
+}
+
+.nav-btn{
+
+    position:absolute;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:white;
+
+    font-size:24px;
+
+    text-decoration:none;
+
+    font-weight:bold;
+
+    z-index:1000;
+
+    padding:10px;
+
+}
+
+.prev-btn{
+
+    left:10px;
+
+}
+
+.next-btn{
+
+    right:10px;
+
+}
+
+.delete-story{
+
+    position:absolute;
+
+    top:15px;
+
+    right:20px;
+
+    background:red;
+
+    color:white;
+
+    padding:8px 16px;
+
+    border-radius:10px;
+
+    text-decoration:none;
+
+    font-weight:bold;
+
+    font-size:14px;
+
+}
+
+.delete-story:hover{
+
+    opacity:0.8;
+
+}
+
+</style>
+
+<div class="story-page">
+
+    <!-- CLOSE BUTTON -->
+
+    <a
+        href="/home/"
+        class="close-btn"
+    >
+        ✕
+    </a>
+
+    <!-- USERNAME -->
+
+    <div class="story-user">
+
+        {{ story.user.username }}
+
+    </div>
+
+    <!-- PREVIOUS STORY -->
+
+    {% if previous_story %}
+
+    <a
+        href="/story/{{ previous_story.id }}/"
+        class="nav-btn prev-btn"
+    >
+        ❮
+    </a>
+
+    {% endif %}
+
+    <!-- STORY CONTENT -->
+
+    <div class="story-content">
+
+        {% if story.image %}
+
+        <img
+            src="{{ story.image.url }}"
+            alt="Story"
+        >
+
+        {% endif %}
+
+        {% if story.video %}
+
+        <video
+            autoplay
+            controls
+        >
+
+            <source
+                src="{{ story.video.url }}"
+            >
+
+        </video>
+
+        {% endif %}
+
+    </div>
+
+    <div
+    class="story-circle default-story"
+>
+
+    {{ story.user.username|first|upper }}
+
+</div>
+    <!-- NEXT STORY -->
+
+    {% if next_story %}
+
+    <a
+        href="/story/{{ next_story.id }}/"
+        class="nav-btn next-btn"
+    >
+        ❯
+    </a>
+
+    {% endif %}
+
+    <!-- DELETE STORY -->
+
+    {% if request.user == story.user %}
+
+    <a
+        href="/delete-story/{{ story.id }}/"
+        class="delete-story"
+    >
+        Delete Story
+    </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

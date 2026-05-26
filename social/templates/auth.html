@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Zingoo</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial;
+        }
+
+        body{
+            background:#fafafa;
+            height:100vh;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .container{
+            width:900px;
+            display:flex;
+            background:white;
+            border-radius:20px;
+            overflow:hidden;
+            box-shadow:0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .left{
+            flex:1;
+            background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
+
+            color:white;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            flex-direction:column;
+
+            padding:40px;
+        }
+
+        .left h1{
+            font-size:60px;
+            margin-bottom:20px;
+        }
+
+        .right{
+            flex:1;
+            padding:40px;
+        }
+
+        .form-box{
+            margin-bottom:40px;
+        }
+
+        .form-box h2{
+            margin-bottom:20px;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-top:10px;
+            border:1px solid #ddd;
+            border-radius:10px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:15px;
+            border:none;
+            border-radius:10px;
+            background:#0095f6;
+            color:white;
+            font-size:16px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .divider{
+            margin:20px 0;
+            text-align:center;
+            color:gray;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left">
+
+        <h1>Zingoo</h1>
+
+        <p>
+            Share moments. Connect with friends.
+        </p>
+
+    </div>
+
+    <div class="right">
+
+        <!-- LOGIN -->
+
+        <div class="form-box">
+
+            <h2>Login</h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="text"
+                       name="username"
+                       placeholder="Username">
+
+                <input type="password"
+                       name="password"
+                       placeholder="Password">
+
+                <button type="submit"
+                        name="login">
+
+                    Login
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="divider">
+            OR
+        </div>
+
+        <!-- REGISTER -->
+
+        <div class="form-box">
+
+            <h2>Create Account</h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="text"
+                       name="username"
+                       placeholder="Username">
+
+                <input type="email"
+                       name="email"
+                       placeholder="Email">
+
+                <input type="password"
+                       name="password"
+                       placeholder="Password">
+
+                <button type="submit"
+                        name="register">
+
+                    Register
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.create-container{
+
+    max-width:900px;
+
+    margin:auto;
+
+    margin-top:40px;
+
+}
+
+.create-title{
+
+    text-align:center;
+
+    margin-bottom:30px;
+
+}
+
+.create-grid{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:25px;
+
+}
+
+.create-card{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+
+}
+
+.create-card h2{
+
+    margin-bottom:20px;
+
+}
+
+.create-card input,
+.create-card textarea{
+
+    width:100%;
+
+    padding:12px;
+
+    margin-bottom:15px;
+
+    border:1px solid var(--border);
+
+    border-radius:10px;
+
+    background:transparent;
+
+    color:var(--text);
+
+}
+
+.create-card button{
+
+    width:100%;
+
+    padding:12px;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    color:white;
+
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+
+}
+
+@media(max-width:768px){
+
+    .create-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+</style>
+
+<div class="create-container">
+
+    <h1 class="create-title">
+
+        Create Content
+
+    </h1>
+
+    <div class="create-grid">
+
+        <!-- CREATE POST -->
+
+        <div class="create-card">
+
+            <h2>📸 Create Post</h2>
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="type"
+                    value="post"
+                >
+
+                <input
+                    type="file"
+                    name="image"
+                    required
+                >
+
+                <textarea
+                    name="caption"
+                    placeholder="Write a caption..."
+                    rows="4"
+                ></textarea>
+
+                <button type="submit">
+
+                    Post
+
+                </button>
+
+            </form>
+
+        </div>
+
+       <!-- CREATE STORY -->
+
+<div class="create-card">
+
+    <h2>📖 Create Story</h2>
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+    >
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="type"
+            value="story"
+        >
+
+        <input
+            type="file"
+            name="story_image"
+            required
+        >
+
+        <textarea
+            name="story_caption"
+            placeholder="Write a caption..."
+            rows="4"
+        ></textarea>
+
+        <button type="submit">
+
+            Upload Story
+
+        </button>
+
+    </form>
+
+</div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.search-page{
+
+    max-width:800px;
+    margin:30px auto;
+
+}
+
+.search-title{
+
+    font-size:30px;
+    font-weight:bold;
+    margin-bottom:25px;
+
+}
+
+.search-form{
+
+    display:flex;
+    gap:15px;
+    margin-bottom:25px;
+
+}
+
+.search-input{
+
+    flex:1;
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:15px;
+    background:var(--card);
+    color:var(--text);
+    outline:none;
+    font-size:16px;
+
+}
+
+.search-btn{
+
+    padding:15px 25px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+
+}
+
+.user-card{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px;
+
+    margin-bottom:15px;
+
+    border:1px solid var(--border);
+
+    border-radius:18px;
+
+    background:var(--card);
+
+}
+
+.user-info{
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+}
+
+.user-avatar{
+
+    width:55px;
+    height:55px;
+
+    border-radius:50%;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d,
+        #fcb045
+    );
+
+}
+
+.username{
+
+    font-size:18px;
+    font-weight:bold;
+
+}
+
+.follow-btn{
+
+    text-decoration:none;
+
+    padding:10px 20px;
+
+    border-radius:12px;
+
+    color:white;
+
+    font-weight:bold;
+
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+
+}
+
+.following-btn{
+
+    text-decoration:none;
+
+    padding:10px 20px;
+
+    border-radius:12px;
+
+    color:white;
+
+    font-weight:bold;
+
+    background:#28a745;
+
+}
+
+.empty{
+
+    text-align:center;
+    color:gray;
+    margin-top:30px;
+
+}
+
+</style>
+
+<div class="search-page">
+
+    <h2 class="search-title">
+
+        Search Users
+
+    </h2>
+
+    <form
+        method="GET"
+        class="search-form"
+    >
+
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search username..."
+            class="search-input"
+        >
+
+        <button
+            type="submit"
+            class="search-btn"
+        >
+
+            Search
+
+        </button>
+
+    </form>
+
+    {% for user in users %}
+
+    <div class="user-card">
+
+        <div class="user-info">
+
+            <div class="user-avatar">
+
+                {{ user.username|first|upper }}
+
+            </div>
+
+            <div class="username">
+
+                @{{ user.username }}
+
+            </div>
+
+        </div>
+
+        {% if user in following_users %}
+
+        <a
+            href="/follow/{{ user.id }}/"
+            class="following-btn"
+        >
+
+            Following
+
+        </a>
+
+        {% else %}
+
+        <a
+            href="/follow/{{ user.id }}/"
+            class="follow-btn"
+        >
+
+            Follow
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+        {% if query %}
+
+        <div class="empty">
+
+            No users found.
+
+        </div>
+
+        {% endif %}
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

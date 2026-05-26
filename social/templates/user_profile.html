@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.profile-container{
+    width:80%;
+    margin:auto;
+    margin-top:40px;
+}
+
+.profile-header{
+    display:flex;
+    gap:60px;
+    margin-bottom:40px;
+}
+
+.dp{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid #e1306c;
+}
+
+.default-dp{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d,
+        #fcb045
+    );
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+    font-size:70px;
+    font-weight:bold;
+}
+
+.username{
+    font-size:32px;
+    margin-bottom:20px;
+}
+
+.stats{
+    display:flex;
+    gap:40px;
+    margin-bottom:20px;
+}
+
+.stat-box{
+    text-align:center;
+}
+
+.stat-box strong{
+    display:block;
+    font-size:22px;
+}
+
+.follow-btn{
+
+    padding:12px 25px;
+
+    border:none;
+
+    border-radius:10px;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+}
+
+.posts-grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(3,1fr);
+
+    gap:20px;
+}
+
+.posts-grid img{
+
+    width:100%;
+
+    height:300px;
+
+    object-fit:cover;
+
+    border-radius:15px;
+}
+
+</style>
+
+<div class="profile-container">
+
+    <div class="profile-header">
+
+        <div>
+
+            {% if profile.profile_pic %}
+
+            <img
+                class="dp"
+                src="{{ profile.profile_pic.url }}"
+            >
+
+            {% else %}
+
+            <div class="default-dp">
+
+                {{ target_user.username|first|upper }}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <div>
+
+            <h2 class="username">
+
+                @{{ target_user.username }}
+
+            </h2>
+
+            <div class="stats">
+
+                <div class="stat-box">
+
+                    <strong>
+                        {{ posts.count }}
+                    </strong>
+
+                    Posts
+
+                </div>
+
+                <div class="stat-box">
+
+    <a
+        href="/followers/{{ profile_user.username }}/"
+        style="text-decoration:none;color:inherit;"
+    >
+
+        <strong>{{ followers_count }}</strong>
+        <span>Followers</span>
+
+    </a>
+
+</div>
+
+                <div class="stat-box">
+
+    <a
+        href="/following/{{ profile_user.username }}/"
+        style="text-decoration:none;color:inherit;"
+    >
+
+        <strong>{{ following_count }}</strong>
+        <span>Following</span>
+
+    </a>
+
+</div>
+
+            </div>
+
+            <p>
+
+                {{ profile.bio }}
+
+            </p>
+
+            <br>
+
+            {% if request.user != target_user %}
+
+            <button
+                class="follow-btn"
+                onclick="followUser()"
+                id="followBtn"
+            >
+
+                {% if is_following %}
+                    Following
+                {% else %}
+                    Follow
+                {% endif %}
+
+            </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="posts-grid">
+
+        {% for post in posts %}
+
+        <img
+            src="{{ post.image.url }}"
+        >
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script>
+
+async function followUser(){
+
+    let response = await fetch(
+        "/follow/{{ target_user.id }}/"
+    )
+
+    let data = await response.json()
+
+    document.getElementById(
+        "followBtn"
+    ).innerHTML = data.status
+}
+
+</script>
+
+{% endblock %}

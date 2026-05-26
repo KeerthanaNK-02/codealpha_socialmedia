@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.profile-container{
+    width:80%;
+    margin:auto;
+    margin-top:40px;
+}
+
+.profile-header{
+    display:flex;
+    align-items:flex-start;
+    gap:60px;
+    margin-bottom:50px;
+}
+
+.dp{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid #e1306c;
+}
+
+.default-dp{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d,
+        #fcb045
+    );
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    font-size:70px;
+    font-weight:bold;
+    text-transform:uppercase;
+}
+
+.username{
+    font-size:34px;
+    margin-bottom:20px;
+}
+
+.stats{
+    display:flex;
+    gap:40px;
+    margin-bottom:20px;
+}
+
+.stat-box{
+    text-align:center;
+}
+
+.stat-box strong{
+    display:block;
+    font-size:22px;
+}
+
+.stat-box span{
+    color:gray;
+}
+
+.bio{
+    margin-bottom:25px;
+    font-size:16px;
+}
+
+.profile-buttons{
+    display:flex;
+    gap:15px;
+    margin-top:15px;
+}
+
+.edit-profile-btn{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.posts-title{
+    font-size:30px;
+    margin-bottom:20px;
+    margin-top:20px;
+}
+
+.posts-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.post-card img{
+    width:100%;
+    height:320px;
+    object-fit:cover;
+    border-radius:15px;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.75);
+    z-index:999;
+}
+
+.modal-content{
+    width:450px;
+    max-width:90%;
+    background:var(--card);
+    padding:30px;
+    border-radius:20px;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+
+.close-btn{
+    float:right;
+    font-size:28px;
+    cursor:pointer;
+}
+
+.modal-content h2{
+    margin-bottom:20px;
+}
+
+.modal-content label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+.modal-content input[type="text"]{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text);
+}
+
+.save-btn{
+    margin-top:15px;
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.delete-dp{
+    margin-left:15px;
+    color:red;
+    text-decoration:none;
+    font-weight:bold;
+}
+.success-message{
+
+    background:#d4edda;
+    color:#155724;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    margin-bottom:20px;
+
+    text-align:center;
+
+    font-weight:bold;
+
+}
+@media(max-width:900px){
+
+    .profile-header{
+        flex-direction:column;
+        align-items:center;
+        text-align:center;
+    }
+
+    .posts-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+
+
+</style>
+
+<div class="profile-container">
+    {% if messages %}
+
+    {% for message in messages %}
+
+        <div class="success-message">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+<div class="profile-header">
+
+    <div>
+
+    {% if profile.profile_pic and profile.profile_pic.url %}
+
+        <img
+            class="dp"
+            src="{{ profile.profile_pic.url }}"
+        >
+
+    {% else %}
+
+        <div class="default-dp">
+
+            {{ user_profile.username|slice:":1"|upper }}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+    <div>
+
+        <h2 class="username">
+
+            @{{ user_profile.username }}
+
+        </h2>
+
+<div class="stats">
+
+    <div class="stat-box">
+        <strong>{{ posts.count }}</strong>
+        <span>Posts</span>
+    </div>
+
+    <div class="stat-box">
+        <a href="/followers/{{ request.user.username }}/"
+           style="text-decoration:none;color:inherit;">
+
+            <strong>{{ followers_count }}</strong>
+            <span>Followers</span>
+
+        </a>
+    </div>
+
+    <div class="stat-box">
+        <a href="/following/{{ request.user.username }}/"
+           style="text-decoration:none;color:inherit;">
+
+            <strong>{{ following_count }}</strong>
+            <span>Following</span>
+
+        </a>
+    </div>
+
+</div>
+
+        <div class="bio">
+
+            {% if profile.bio %}
+
+                {{ profile.bio }}
+
+            {% else %}
+
+                <span style="color:gray;">
+                    No bio added yet.
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="profile-buttons">
+
+            <button
+                class="edit-profile-btn"
+                onclick="openEditProfile()"
+            >
+                Edit Profile
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<h2 class="posts-title">
+
+    Posts
+
+</h2>
+
+<div class="posts-grid">
+
+    {% for post in posts %}
+
+        <div class="post-card">
+
+            {% if post.image %}
+
+                <img
+                    src="{{ post.image.url }}"
+                >
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No posts yet.</p>
+
+    {% endfor %}
+
+</div>
+
+
+</div>
+
+<div id="profileModal" class="modal">
+
+
+<div class="modal-content">
+
+    <span
+        class="close-btn"
+        onclick="closeEditProfile()"
+    >
+        &times;
+    </span>
+
+    <h2>Edit Profile</h2>
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+    >
+
+        {% csrf_token %}
+
+        <label>Profile Picture</label>
+
+        <input
+            type="file"
+            name="profile_pic"
+        >
+
+        <label>Bio</label>
+
+        <input
+            type="text"
+            name="bio"
+            value="{{ profile.bio }}"
+            placeholder="Write something about yourself..."
+        >
+
+        <br>
+
+        <button
+            type="submit"
+            class="save-btn"
+        >
+            Save Profile
+        </button>
+
+        {% if profile.profile_pic %}
+
+        <a
+            href="/delete-profile-pic/"
+            class="delete-dp"
+        >
+            Delete DP
+        </a>
+
+        {% endif %}
+
+    </form>
+
+</div>
+
+
+</div>
+
+<script>
+
+function openEditProfile(){
+
+    document.getElementById(
+        "profileModal"
+    ).style.display = "block";
+
+}
+
+function closeEditProfile(){
+
+    document.getElementById(
+        "profileModal"
+    ).style.display = "none";
+
+}
+
+window.onclick = function(event){
+
+    let modal = document.getElementById(
+        "profileModal"
+    );
+
+    if(event.target == modal){
+
+        closeEditProfile();
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

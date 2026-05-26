@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Zingoo</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial;
+            transition:0.3s;
+        }
+
+        body{
+            background:var(--bg);
+            color:var(--text);
+        }
+
+        :root{
+            --bg:#fafafa;
+            --card:#ffffff;
+            --text:#111;
+            --border:#ddd;
+            --nav:#ffffff;
+        }
+
+        .dark-mode{
+            --bg:#121212;
+            --card:#1e1e1e;
+            --text:#ffffff;
+            --border:#333;
+            --nav:#1e1e1e;
+        }
+
+        .navbar{
+            background:var(--nav);
+            padding:15px 30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border-bottom:1px solid var(--border);
+            position:sticky;
+            top:0;
+            z-index:1000;
+        }
+
+        .left-navbar{
+            display:flex;
+            align-items:center;
+            gap:25px;
+        }
+
+        .logo{
+            font-size:34px;
+            font-weight:bold;
+            background:linear-gradient(
+                45deg,
+                #833ab4,
+                #fd1d1d,
+                #fcb045
+            );
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+        }
+
+        /* SEARCH */
+
+        .search-container{
+            position:relative;
+        }
+
+        #searchInput{
+            width:300px;
+            padding:12px 18px;
+            border-radius:30px;
+            border:1px solid var(--border);
+            background:var(--card);
+            color:var(--text);
+            outline:none;
+        }
+
+        #searchResults{
+            position:absolute;
+            top:55px;
+            left:0;
+            width:320px;
+            background:var(--card);
+            border:1px solid var(--border);
+            border-radius:15px;
+            overflow:hidden;
+            display:none;
+            box-shadow:0 8px 25px rgba(0,0,0,.15);
+        }
+
+        .search-user{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:14px 16px;
+            border-bottom:1px solid var(--border);
+        }
+
+        .search-user:last-child{
+            border-bottom:none;
+        }
+
+        .search-user:hover{
+            background:rgba(225,48,108,.08);
+        }
+
+        .user-name{
+            font-weight:bold;
+        }
+
+        .follow-btn{
+            border:none;
+            padding:8px 16px;
+            border-radius:10px;
+            cursor:pointer;
+            color:white;
+            font-weight:bold;
+            background:linear-gradient(
+                45deg,
+                #833ab4,
+                #fd1d1d
+            );
+        }
+
+        .following-btn{
+            background:#666;
+        }
+
+        .nav-links{
+            display:flex;
+            align-items:center;
+        }
+
+        .nav-links a{
+            text-decoration:none;
+            color:var(--text);
+            margin-left:25px;
+            font-weight:bold;
+        }
+
+        .nav-links a:hover{
+            color:#e1306c;
+        }
+
+        .theme-btn{
+            margin-left:25px;
+            border:none;
+            padding:10px 15px;
+            border-radius:30px;
+            background:linear-gradient(
+                45deg,
+                #833ab4,
+                #fd1d1d
+            );
+            color:white;
+            cursor:pointer;
+            font-weight:bold;
+        }
+
+        .container{
+            width:35%;
+            margin:auto;
+            margin-top:30px;
+        }
+
+        @media(max-width:900px){
+
+            .container{
+                width:95%;
+            }
+
+            .navbar{
+                flex-direction:column;
+                gap:15px;
+            }
+
+            .left-navbar{
+                flex-direction:column;
+                width:100%;
+            }
+
+            #searchInput{
+                width:100%;
+            }
+
+            #searchResults{
+                width:100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body id="body">
+
+<div class="navbar">
+
+    <div class="left-navbar">
+
+        <div class="logo">
+            Zingoo
+        </div>
+
+        <div class="search-container">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="🔍 Search users..."
+                autocomplete="off"
+            >
+
+            <div id="searchResults"></div>
+
+        </div>
+
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/home/">🏠 Home</a>
+
+        <a href="/create/">➕ Create</a>
+
+        <a href="/profile/">👤 Profile</a>
+
+        <a href="/logout/">🚪 Logout</a>
+
+        <button
+            class="theme-btn"
+            onclick="toggleTheme()"
+        >
+            🌙 Mode
+        </button>
+
+    </div>
+
+</div>
+
+{% block content %}
+{% endblock %}
+
+<script>
+
+function toggleTheme(){
+
+    document.body.classList.toggle("dark-mode");
+
+    if(document.body.classList.contains("dark-mode")){
+
+        localStorage.setItem(
+            "theme",
+            "dark"
+        );
+
+    }else{
+
+        localStorage.setItem(
+            "theme",
+            "light"
+        );
+    }
+
+}
+
+if(localStorage.getItem("theme")==="dark"){
+
+    document.body.classList.add(
+        "dark-mode"
+    );
+
+}
+
+/* SEARCH */
+
+const searchInput =
+document.getElementById("searchInput");
+
+const searchResults =
+document.getElementById("searchResults");
+
+searchInput.addEventListener(
+    "keyup",
+    async function(){
+
+        let query = this.value;
+
+        if(query.length < 1){
+
+            searchResults.style.display =
+            "none";
+
+            return;
+        }
+
+        let response =
+        await fetch(
+            `/search-users/?q=${query}`
+        );
+
+        let users =
+        await response.json();
+
+        let html = "";
+
+        users.forEach(user => {
+
+            html += `
+                <div class="search-user">
+
+                    <span class="user-name">
+                        @${user.username}
+                    </span>
+
+                    <button
+                        class="${
+                            user.followed
+                            ? 'follow-btn following-btn'
+                            : 'follow-btn'
+                        }"
+                        onclick="followUser(${user.id}, this)"
+                    >
+
+                        ${
+                            user.followed
+                            ? 'Following'
+                            : 'Follow'
+                        }
+
+                    </button>
+
+                </div>
+            `;
+        });
+
+        searchResults.innerHTML = html;
+
+        searchResults.style.display =
+        "block";
+    }
+);
+
+async function followUser(
+    userId,
+    btn
+){
+
+    let response =
+    await fetch(
+        `/follow/${userId}/`
+    );
+
+    let data =
+    await response.json();
+
+    if(data.status === "Following"){
+
+        btn.innerHTML =
+        "Following";
+
+        btn.classList.add(
+            "following-btn"
+        );
+
+    }else{
+
+        btn.innerHTML =
+        "Follow";
+
+        btn.classList.remove(
+            "following-btn"
+        );
+
+    }
+
+}
+
+document.addEventListener(
+    "click",
+    function(e){
+
+        if(
+            !e.target.closest(
+                ".search-container"
+            )
+        ){
+
+            searchResults.style.display =
+            "none";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,679 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+.post{
+    background: var(--card);
+    border: 1px solid var(--border);
+    margin-bottom: 35px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.post-header{
+    padding: 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.user-info{
+    display:flex;
+    align-items:center;
+    font-weight:bold;
+    font-size:17px;
+}
+
+.username-link{
+    color:var(--text);
+    text-decoration:none;
+}
+
+.profile-circle{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    object-fit:cover;
+    margin-right:12px;
+    border:2px solid #e1306c;
+}
+
+.default-profile{
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d,
+        #fcb045
+    );
+}
+
+.delete-btn{
+    text-decoration:none;
+    color:red;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.post-image{
+    width:100%;
+    max-height:650px;
+    object-fit:cover;
+}
+
+.post-content{
+    padding:18px;
+}
+
+.actions{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom:10px;
+}
+
+.heart-btn{
+    border:none;
+    background:none;
+    font-size:32px;
+    cursor:pointer;
+}
+
+.comment-icon{
+    font-size:27px;
+}
+
+.likes{
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.caption{
+    margin-top:12px;
+    line-height:1.5;
+}
+
+.time{
+    color:gray;
+    font-size:14px;
+    margin-top:10px;
+}
+
+.comments{
+    margin-top:18px;
+}
+
+.single-comment{
+    margin-bottom:10px;
+}
+
+.comment-box{
+    display:flex;
+    margin-top:18px;
+}
+
+.comment-box input{
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:12px 0 0 12px;
+    background:transparent;
+    color:var(--text);
+}
+
+.comment-box button{
+    border:none;
+    padding:12px 20px;
+    border-radius:0 12px 12px 0;
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d
+    );
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* STORIES */
+
+.stories-bar{
+    display:flex;
+    gap:20px;
+    overflow-x:auto;
+    background:var(--card);
+    padding:20px;
+    border-radius:20px;
+    margin-bottom:30px;
+    border:1px solid var(--border);
+}
+
+.story-wrapper{
+    text-align:center;
+    min-width:90px;
+}
+
+.story-link{
+    text-decoration:none;
+}
+
+.story-circle{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid #e1306c;
+}
+
+.default-story{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(
+        45deg,
+        #833ab4,
+        #fd1d1d,
+        #fcb045
+    );
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+}
+
+.story-name{
+    margin-top:8px;
+    font-size:12px;
+    color:var(--text);
+}
+.success-message{
+
+    background:#d4edda;
+    color:#155724;
+
+    padding:15px;
+
+    border-radius:12px;
+
+    margin-bottom:20px;
+
+    text-align:center;
+
+    font-weight:bold;
+
+    border:1px solid #c3e6cb;
+
+}
+</style>
+
+<div class="container">
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div class="success-message">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+<!-- STORIES -->
+
+{% if stories %}
+
+<div class="stories-bar">
+
+    {% for story in stories %}
+
+    <div class="story-wrapper">
+
+        <a
+            href="/story/{{ story.id }}/"
+            class="story-link"
+        >
+
+            {% if story.user.profile.profile_pic %}
+
+            <img
+                class="story-circle"
+                src="{{ story.user.profile.profile_pic.url }}"
+            >
+
+            {% else %}
+
+            <div
+                class="story-circle default-story"
+            >
+
+                {{ story.user.username|first|upper }}
+
+            </div>
+
+            {% endif %}
+
+            <div class="story-name">
+
+                {{ story.user.username }}
+
+            </div>
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<!-- POSTS -->
+
+{% if posts %}
+
+    {% for post in posts %}
+
+    <div class="post">
+
+        <div class="post-header">
+
+            <div class="user-info">
+
+                {% if post.user.profile.profile_pic %}
+
+                <img
+                    class="profile-circle"
+                    src="{{ post.user.profile.profile_pic.url }}"
+                >
+
+                {% else %}
+
+                <div
+    class="profile-circle default-profile"
+    style="
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        color:white;
+        font-weight:bold;
+        font-size:18px;
+    "
+>
+
+    {{ post.user.username|first|upper }}
+
+</div>
+
+                {% endif %}
+
+                <span class="username-link">
+
+                    <a
+                        href="/user/{{ post.user.username }}/"
+                        class="username-link"
+                    >
+
+                        {{ post.user.username }}
+
+                    </a>
+
+                </span>
+
+            </div>
+
+            {% if request.user == post.user %}
+
+            <a
+                class="delete-btn"
+                href="/delete/{{ post.id }}/"
+            >
+
+                Delete
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if post.image %}
+
+        <img
+            class="post-image"
+            src="{{ post.image.url }}"
+        >
+
+        {% endif %}
+
+        <div class="post-content">
+
+            <div class="actions">
+
+                <button
+                    class="heart-btn"
+                    onclick="toggleLike({{ post.id }})"
+                    id="heart-{{ post.id }}"
+                >
+
+                    {% if post.id in liked_posts %}
+
+                        ❤️
+
+                    {% else %}
+
+                        🤍
+
+                    {% endif %}
+
+                </button>
+
+                <div class="comment-icon">
+
+                    💬
+
+                </div>
+
+            </div>
+
+            <div
+                class="likes"
+                id="likes-count-{{ post.id }}"
+            >
+
+                {{ post.total_likes }} likes
+
+            </div>
+
+            <div class="caption">
+
+                {{ post.caption }}
+
+            </div>
+
+            <div class="time">
+
+                {{ post.created_at }}
+
+            </div>
+
+            <div
+                class="comments"
+                id="comments-{{ post.id }}"
+            >
+
+                {% for comment in post.comment_set.all %}
+
+                <div
+                    class="single-comment"
+                    id="comment-{{ comment.id }}"
+                >
+
+                    <b>{{ comment.user.username }}</b>
+
+                    {{ comment.text }}
+
+                    {% if comment.user == request.user %}
+
+                    <button
+                        onclick="deleteComment({{ comment.id }})"
+                        style="
+                            border:none;
+                            background:none;
+                            color:red;
+                            cursor:pointer;
+                            margin-left:10px;
+                            font-size:13px;
+                            font-weight:bold;
+                        "
+                    >
+                        Delete
+                    </button>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <form
+                class="comment-box comment-form"
+                data-post-id="{{ post.id }}"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    name="text"
+                    placeholder="Add a comment..."
+                    required
+                >
+
+                <button type="submit">
+
+                    Post
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div style="
+        text-align:center;
+        padding:40px;
+        color:gray;
+        font-size:18px;
+    ">
+
+        No posts available.
+
+    </div>
+
+{% endif %}
+<script>
+
+async function toggleLike(postId){
+
+    let response = await fetch(
+        `/like/${postId}/`
+    )
+
+    let data = await response.json()
+
+    let heart = document.getElementById(
+        `heart-${postId}`
+    )
+
+    let likesCount = document.getElementById(
+        `likes-count-${postId}`
+    )
+
+    if(data.liked){
+
+        heart.innerHTML = "❤️"
+
+    }else{
+
+        heart.innerHTML = "🤍"
+
+    }
+
+    likesCount.innerHTML =
+        `${data.total_likes} likes`
+}
+
+async function deleteComment(commentId){
+
+    let response = await fetch(
+        `/delete-comment/${commentId}/`
+    )
+
+    let data = await response.json()
+
+    if(data.success){
+
+        document.getElementById(
+            `comment-${commentId}`
+        ).remove()
+
+    }
+
+}
+
+</script>
+
+<script>
+
+async function toggleLike(postId){
+
+    let response = await fetch(
+        `/like/${postId}/`
+    )
+
+    let data = await response.json()
+
+    let heart = document.getElementById(
+        `heart-${postId}`
+    )
+
+    let likesCount = document.getElementById(
+        `likes-count-${postId}`
+    )
+
+    if(data.liked){
+
+        heart.innerHTML = "❤️"
+
+    }else{
+
+        heart.innerHTML = "🤍"
+
+    }
+
+    likesCount.innerHTML =
+        `${data.total_likes} likes`
+}
+
+
+async function deleteComment(commentId){
+
+    let response = await fetch(
+        `/delete-comment/${commentId}/`
+    )
+
+    let data = await response.json()
+
+    if(data.success){
+
+        document.getElementById(
+            `comment-${commentId}`
+        ).remove()
+
+    }
+
+}
+
+
+/* COMMENT WITHOUT RELOAD */
+
+document.querySelectorAll(
+    ".comment-form"
+).forEach(form => {
+
+    form.addEventListener(
+        "submit",
+        async function(e){
+
+            e.preventDefault()
+
+            let postId =
+            this.dataset.postId
+
+            let input =
+            this.querySelector(
+                'input[name="text"]'
+            )
+
+            let text =
+            input.value
+
+            let csrf =
+            this.querySelector(
+                '[name=csrfmiddlewaretoken]'
+            ).value
+
+            let response =
+            await fetch(
+                `/comment/${postId}/`,
+                {
+                    method:"POST",
+                    headers:{
+                        "X-CSRFToken":csrf
+                    },
+                    body:new URLSearchParams({
+                        text:text
+                    })
+                }
+            )
+
+            let data =
+            await response.json()
+
+            let commentsBox =
+            document.getElementById(
+                `comments-${postId}`
+            )
+
+            commentsBox.innerHTML += `
+
+<div
+    class="single-comment"
+    id="comment-${data.id}"
+>
+
+    <b>${data.username}</b>
+
+    ${data.text}
+
+    <button
+        onclick="deleteComment(${data.id})"
+        style="
+            border:none;
+            background:none;
+            color:red;
+            cursor:pointer;
+            margin-left:10px;
+            font-size:13px;
+            font-weight:bold;
+        "
+    >
+        Delete
+    </button>
+
+</div>
+
+`
+
+            input.value = ""
+
+        }
+    )
+
+})
+
+</script>
+{% endblock %}
